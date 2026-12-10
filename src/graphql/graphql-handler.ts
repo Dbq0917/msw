@@ -31,7 +31,10 @@ import {
 } from './parse-graphql-request'
 import { toPublicUrl } from '#core/utils/request/to-public-url'
 import { devUtils } from '#core/utils/internal/dev-utils'
-import { getAllRequestCookies } from '#core/utils/request/get-request-cookies'
+import {
+  getCachedRequestCookies,
+  getCachedRequestUrl,
+} from '#core/utils/request/request-parse-cache'
 import { kDefaultContentType } from '#http/symbols'
 import type { StrictRequest } from '#http/http-response'
 import { getAllAcceptedMimeTypes } from '#core/utils/request/get-all-accepted-mime-types'
@@ -259,8 +262,11 @@ export class GraphQLHandler extends RequestHandler<
   async parse(args: { request: Request }): Promise<GraphQLRequestParsedResult> {
     // If the request doesn't match a specified endpoint, there's no
     // need to parse it since there's no case where we would handle this
-    const match = matchRequestUrl(new URL(args.request.url), this.endpoint)
-    const cookies = getAllRequestCookies(args.request)
+    const match = matchRequestUrl(
+      getCachedRequestUrl(args.request),
+      this.endpoint,
+    )
+    const cookies = getCachedRequestCookies(args.request)
 
     if (!match.matches) {
       return {

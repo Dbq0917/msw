@@ -90,6 +90,7 @@
     "test:modules:browser": "playwright test -c ./test/modules/browser/playwright.config.ts",
     "test:e2e": "vitest --project=e2e",
     "test:ts": "vitest --project=types",
+    "verify:cleanup": "node task-verify/acceptance.mjs reset 30 && node task-verify/bench.mjs",
     "prepare": "pnpm simple-git-hooks init",
     "prepack": "pnpm build",
     "release": "release publish",

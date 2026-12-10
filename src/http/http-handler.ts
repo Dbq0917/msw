@@ -12,7 +12,10 @@ import {
   type PathParams,
 } from '#core/utils/matching/match-request-url'
 import { toPublicUrl } from '#core/utils/request/to-public-url'
-import { getAllRequestCookies } from '#core/utils/request/get-request-cookies'
+import {
+  getCachedRequestCookies,
+  getCachedRequestUrl,
+} from '#core/utils/request/request-parse-cache'
 import { getCleanUrlString } from '#utils/get-clean-url-string'
 import {
   RequestHandler,
@@ -135,8 +138,8 @@ export class HttpHandler extends RequestHandler<
       }
     }
 
-    const url = new URL(args.request.url)
-    const cookies = getAllRequestCookies(args.request)
+    const url = getCachedRequestUrl(args.request)
+    const cookies = getCachedRequestCookies(args.request)
 
     /**
      * Handle custom predicate functions.

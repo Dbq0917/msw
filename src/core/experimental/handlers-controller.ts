@@ -75,6 +75,22 @@ export function groupHandlersByKind(handlers: Array<AnyHandler>): HandlersMap {
   return groups
 }
 
+/**
+ * Create a detached copy of a grouped handlers map. The kind buckets are
+ * copied as well so the active handler map can never share a mutable bucket
+ * with the immutable baseline snapshot. This keeps a full withdrawal
+ * (`resetHandlers()` without explicit handlers) identical in shape to the
+ * state captured when the server/network was created.
+ */
+function cloneHandlersMap(groups: HandlersMap): HandlersMap {
+  return Object.fromEntries(
+    Object.entries(groups).map(([kind, bucket]) => [
+      kind,
+      bucket == null ? bucket : [...bucket],
+    ]),
+  ) as HandlersMap
+}
+
 export interface HandlersControllerState {
   initialHandlers: HandlersMap
   handlers: HandlersMap
@@ -95,7 +111,7 @@ export abstract class HandlersController {
 
     return {
       initialHandlers: normalizedInitialHandlers,
-      handlers: { ...normalizedInitialHandlers },
+      handlers: cloneHandlersMap(normalizedInitialHandlers),
     }
   }
 
@@ -211,7 +227,7 @@ export abstract class HandlersController {
 
     if (nextHandlers.length === 0) {
       this.setState({
-        handlers: { ...initialHandlers },
+        handlers: cloneHandlersMap(initialHandlers),
       })
 
       return
